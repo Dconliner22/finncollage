@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>FinnCollage</title>
+<meta name="description" content="Maak snel een collage van je foto's.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="FinnCollage">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="manifest" href="manifest.json">
+<style>
+:root{
+  --bg:#FFFFFF;--card:#F2F4F8;--tx:#0B1B3F;--sub:#6B7A90;--ac:#1E6BFF;--acs:#EAF1FF;--ln:#E3E8EF;--red:#E5484D;
+  --st:env(safe-area-inset-top);--sb:env(safe-area-inset-bottom);
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:var(--bg);color:var(--tx);overflow:hidden;overscroll-behavior:none}
+body{position:fixed;inset:0;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-text-size-adjust:100%}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-action:manipulation}
+.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.hidden{display:none!important}
+.noscroll{scrollbar-width:none}
+.noscroll::-webkit-scrollbar{display:none}
+
+/* schermen */
+#app{position:absolute;inset:0}
+.screen{position:absolute;inset:0;display:flex;flex-direction:column;background:var(--bg);opacity:0;pointer-events:none;transform:translateX(24px);transition:opacity .25s ease,transform .25s ease}
+.screen.active{opacity:1;pointer-events:auto;transform:none}
+
+/* balk bovenin */
+.bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:calc(var(--st) + 6px) 10px 6px;flex:none;background:var(--bg)}
+.bar h2{font-size:17px;font-weight:600}
+.bar .mid{display:flex;gap:2px}
+.icon{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;transition:background .15s,opacity .15s}
+.icon:active{background:var(--card)}
+.icon:disabled{opacity:.28}
+.count{font-size:14px;color:var(--sub);min-width:42px;text-align:right;padding-right:6px}
+.spacer{width:42px}
+
+/* knoppen */
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;height:54px;border-radius:16px;font-size:17px;font-weight:600;padding:0 20px;transition:transform .1s,opacity .1s}
+.btn:active{transform:scale(.97);opacity:.9}
+.primary{background:var(--ac);color:#fff}
+.soft{background:var(--card);color:var(--tx)}
+.ghost{color:var(--ac)}
+.danger{background:#FDECEC;color:var(--red)}
+.pill{height:36px;padding:0 16px;border-radius:18px;background:var(--ac);color:#fff;font-size:15px;font-weight:600;transition:transform .1s}
+.pill:active{transform:scale(.95)}
+.hint{font-size:13px;color:var(--sub);text-align:center;line-height:1.4}
+
+/* start */
+.start-main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px;text-align:center}
+.logo{width:92px;height:auto;margin-bottom:10px}
+h1{font-size:34px;font-weight:700;letter-spacing:-.6px}
+h1 span{color:var(--ac)}
+.sub{font-size:16px;color:var(--sub)}
+.start-bottom{padding:0 20px calc(var(--sb) + 24px);display:flex;flex-direction:column;gap:12px}
+.install{position:relative;background:var(--card);border-radius:14px;padding:12px 40px 12px 14px;font-size:14px;line-height:1.45;color:var(--sub)}
+.install b{color:var(--tx);font-weight:600}
+.install .i{width:17px;height:17px;vertical-align:-3px;color:var(--ac)}
+#install-x{position:absolute;top:6px;right:6px;width:30px;height:30px;display:flex;align-items:center;justify-content:center;color:var(--sub)}
+#install-x .i{width:16px;height:16px}
+
+/* layout kiezen */
+.strip{display:flex;gap:10px;padding:10px 16px 14px;overflow-x:auto;flex:none}
+.th{position:relative;width:58px;height:58px;border-radius:12px;flex:none;background:var(--card) center/cover no-repeat}
+.th .x{position:absolute;top:-7px;right:-7px;width:22px;height:22px;border-radius:50%;background:var(--tx);color:#fff;display:flex;align-items:center;justify-content:center;border:2px solid #fff}
+.th .x .i{width:11px;height:11px;stroke-width:3}
+.th.add{display:flex;align-items:center;justify-content:center;color:var(--ac);background:var(--acs)}
+.lay-grid{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:2px 16px 16px;align-content:start}
+.lt{aspect-ratio:1;border-radius:14px;background:var(--card);border:2px solid transparent;display:flex;align-items:center;justify-content:center;transition:transform .1s}
+.lt:active{transform:scale(.96)}
+.lt.on{border-color:var(--ac);background:var(--acs)}
+.mini{position:relative}
+.mini i{position:absolute;background:#D5DCE6 center/cover no-repeat;border-radius:2px}
+.lay-foot{display:flex;gap:10px;padding:12px 16px calc(var(--sb) + 14px);border-top:1px solid var(--ln);flex:none}
+.lay-foot .primary{flex:1}
+.square{width:54px;padding:0;flex:none}
+
+/* editor */
+.stage{flex:1;min-height:0;position:relative;background:var(--card);display:flex;align-items:center;justify-content:center;overflow:hidden;touch-action:none}
+.board{position:relative;margin-bottom:48px;box-shadow:0 6px 28px rgba(11,27,63,.14);touch-action:none;overflow:hidden;flex:none}
+.cell{position:absolute;overflow:hidden;background:#DDE3EB;isolation:isolate;-webkit-mask-image:-webkit-radial-gradient(white,black)}
+.cell img{position:absolute;left:0;top:0;max-width:none;pointer-events:none;-webkit-user-drag:none;transform-origin:0 0}
+.cell::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;transition:box-shadow .15s}
+.cell.sel::after{box-shadow:inset 0 0 0 3px var(--ac)}
+.cell.lift{opacity:.35}
+.cell.tgt::after{box-shadow:inset 0 0 0 3px var(--ac);background:rgba(30,107,255,.18)}
+.tlayer{position:absolute;inset:0;pointer-events:none}
+.txt{position:absolute;transform:translate(-50%,-50%);white-space:pre;text-align:center;line-height:1.15;padding:4px 8px;pointer-events:auto;touch-action:none}
+.txt.sel{outline:2px dashed var(--ac);outline-offset:2px;border-radius:6px}
+.cellbar{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);display:flex;gap:2px;background:#fff;border-radius:22px;padding:4px;box-shadow:0 4px 16px rgba(11,27,63,.12);white-space:nowrap}
+.cellbar button{display:flex;align-items:center;gap:6px;height:36px;padding:0 12px;border-radius:18px;font-size:14px;font-weight:500}
+.cellbar button:active{background:var(--card)}
+.cellbar .i{width:18px;height:18px}
+.cellbar .del{color:var(--red)}
+.panel{height:148px;flex:none;border-top:1px solid var(--ln);padding:12px 16px;overflow:hidden;background:var(--bg)}
+.tabs{display:flex;justify-content:space-around;padding:6px 4px calc(var(--sb) + 6px);border-top:1px solid var(--ln);flex:none;background:var(--bg)}
+.tab{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:500;color:var(--sub);padding:4px 2px;min-width:52px;transition:color .15s}
+.tab.on{color:var(--ac)}
+
+/* panelen */
+.lgrid{display:grid;grid-auto-flow:column;grid-template-rows:repeat(2,58px);grid-auto-columns:58px;gap:8px;overflow-x:auto;height:124px}
+.lgrid .lt{width:58px;height:58px;border-radius:12px}
+.tray{display:flex;gap:10px;overflow-x:auto;touch-action:pan-x;padding:6px 2px 10px}
+.tray .th{width:66px;height:66px}
+.tray .th.off{opacity:.4}
+.tray .th.cur{box-shadow:0 0 0 3px var(--ac)}
+.fmts{display:flex;gap:10px;overflow-x:auto;padding:4px 0}
+.fmt{flex:none;width:62px;height:96px;border-radius:14px;background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;font-size:14px;font-weight:600;border:2px solid transparent}
+.fmt.on{border-color:var(--ac);background:var(--acs);color:var(--ac)}
+.fmt span{border:2px solid currentColor;border-radius:3px}
+.sl{display:flex;align-items:center;gap:12px;height:56px}
+.sl label{width:66px;font-size:15px;font-weight:500}
+.sl output{width:30px;text-align:right;font-size:14px;color:var(--sub);font-variant-numeric:tabular-nums}
+input[type=range]{flex:1;min-width:0;-webkit-appearance:none;appearance:none;height:30px;background:transparent;--p:50%}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(var(--ac),var(--ac)) 0/var(--p) 100% no-repeat,var(--ln)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:#fff;margin-top:-11px;box-shadow:0 1px 4px rgba(0,0,0,.25),0 0 0 .5px rgba(0,0,0,.08)}
+input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:var(--ln)}
+input[type=range]::-moz-range-progress{height:4px;border-radius:2px;background:var(--ac)}
+input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:#fff;border:0;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.sw{display:grid;grid-template-columns:repeat(6,1fr);gap:12px 8px;justify-items:center;padding-top:4px}
+.dot{width:40px;height:40px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(11,27,63,.14);position:relative}
+.dot.on::after{content:"";position:absolute;inset:-5px;border-radius:50%;border:2.5px solid var(--ac)}
+.dot.custom{background:conic-gradient(#ff4d4d,#ffd24d,#4dff88,#4dd2ff,#6a4dff,#ff4dd2,#ff4d4d);overflow:visible}
+.dot.custom input{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0}
+.tpanel{display:flex;flex-direction:column;gap:10px}
+.chips{display:flex;gap:8px;overflow-x:auto;align-items:center}
+.chip{flex:none;height:34px;padding:0 14px;border-radius:17px;background:var(--card);font-size:15px;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.chip .i{width:17px;height:17px}
+.chip.on{background:var(--acs);color:var(--ac);box-shadow:inset 0 0 0 1.5px var(--ac)}
+.chip.red{color:var(--red)}
+.cdot{flex:none;width:30px;height:30px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(11,27,63,.14);position:relative}
+.cdot.on::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:2px solid var(--ac)}
+.mini-sl{display:flex;align-items:center;gap:8px;flex:1;min-width:110px;font-size:14px;color:var(--sub)}
+.center{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
+
+/* opslaan */
+.save-prev{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:20px 24px;background:var(--card)}
+.save-prev img{max-width:100%;max-height:100%;box-shadow:0 8px 30px rgba(11,27,63,.18);-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto}
+.save-foot{padding:16px 16px calc(var(--sb) + 16px);display:flex;flex-direction:column;gap:10px;flex:none}
+
+/* lagen */
+.ov{position:fixed;inset:0;z-index:50;display:flex;opacity:0;pointer-events:none;transition:opacity .2s}
+.ov.show{opacity:1;pointer-events:auto}
+#sheet{background:rgba(11,27,63,.35);align-items:flex-end}
+.sheet-box{width:100%;background:#fff;border-radius:22px 22px 0 0;padding:24px 16px calc(var(--sb) + 16px);display:flex;flex-direction:column;gap:10px;transform:translateY(40px);transition:transform .25s}
+.ov.show .sheet-box{transform:none}
+.sheet-box h3{font-size:19px;font-weight:600;text-align:center}
+.sheet-box p{font-size:15px;color:var(--sub);text-align:center;margin-bottom:8px}
+#textedit{background:rgba(255,255,255,.97);flex-direction:column}
+#te-input{flex:none;margin:30px 20px;border:0;outline:0;resize:none;background:transparent;text-align:center;font-size:30px;font-weight:700;color:var(--tx);height:170px;-webkit-user-select:text;user-select:text}
+#te-input::placeholder{color:#B7C0CD}
+#loading{background:rgba(255,255,255,.85);align-items:center;justify-content:center;flex-direction:column;gap:14px;font-size:15px;color:var(--sub)}
+.spin{width:34px;height:34px;border-radius:50%;border:3px solid var(--ln);border-top-color:var(--ac);animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+#toast{position:fixed;left:50%;top:calc(var(--st) + 62px);transform:translate(-50%,-8px);background:var(--tx);color:#fff;padding:10px 16px;border-radius:20px;font-size:14px;font-weight:500;opacity:0;transition:opacity .25s,transform .25s;z-index:60;pointer-events:none;white-space:nowrap}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+.ghost-drag{position:fixed;left:0;top:0;width:84px;height:84px;border-radius:14px;background:#ddd center/cover no-repeat;box-shadow:0 10px 30px rgba(0,0,0,.3);pointer-events:none;z-index:70;transform:translate(-50%,-50%) scale(1.05)}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- 1. Start -->
+  <section id="s-start" class="screen active">
+    <div class="start-main">
+      <img src="logo.png" class="logo" alt="">
+      <h1>Finn<span>Collage</span></h1>
+      <p class="sub">Kies foto's en maak een collage.</p>
+    </div>
+    <div class="start-bottom">
+      <div id="install" class="install hidden">
+        Zet op je beginscherm: tik op <span data-i="share"></span> en kies <b>Zet op beginscherm</b>.
+        <button id="install-x" aria-label="Sluit" data-i="x"></button>
+      </div>
+      <button class="btn primary" id="pick" data-i="photoplus">Kies foto's</button>
+      <p class="hint">1 tot 9 foto's</p>
+    </div>
+  </section>
+
+  <!-- 2. Layout kiezen -->
+  <section id="s-layout" class="screen">
+    <header class="bar">
+      <button class="icon" id="lay-back" aria-label="Terug" data-i="back"></button>
+      <h2>Kies een layout</h2>
+      <span class="count" id="lay-count"></span>
+    </header>
+    <div class="strip noscroll" id="lay-strip"></div>
+    <div class="lay-grid noscroll" id="lay-grid"></div>
+    <footer class="lay-foot">
+      <button class="btn soft square" id="lay-shuffle" aria-label="Shuffle" data-i="shuffle"></button>
+      <button class="btn primary" id="lay-go">Maak collage</button>
+    </footer>
+  </section>
+
+  <!-- 3. Editor -->
+  <section id="s-editor" class="screen">
+    <header class="bar">
+      <button class="icon" id="ed-close" aria-label="Sluiten" data-i="x"></button>
+      <div class="mid">
+        <button class="icon" id="ed-undo" aria-label="Ongedaan maken" data-i="undo"></button>
+        <button class="icon" id="ed-redo" aria-label="Opnieuw" data-i="redo"></button>
+        <button class="icon" id="ed-shuffle" aria-label="Shuffle" data-i="shuffle"></button>
+      </div>
+      <button class="pill" id="ed-save">Bewaar</button>
+    </header>
+    <div class="stage" id="stage">
+      <div class="board" id="board"><div class="tlayer" id="tlayer"></div></div>
+      <div class="cellbar hidden" id="cellbar">
+        <button id="cb-swap" data-i="swap">Wissel</button>
+        <button id="cb-replace" data-i="replace">Vervang</button>
+        <button id="cb-del" class="del" data-i="trash">Weg</button>
+      </div>
+    </div>
+    <div class="panel" id="panel"></div>
+    <nav class="tabs" id="tabs"></nav>
+  </section>
+
+  <!-- 4. Opslaan -->
+  <section id="s-save" class="screen">
+    <header class="bar">
+      <button class="icon" id="save-back" aria-label="Terug" data-i="back"></button>
+      <h2>Klaar</h2>
+      <span class="spacer"></span>
+    </header>
+    <div class="save-prev"><img id="save-img" alt="Je collage"></div>
+    <div class="save-foot">
+      <button class="btn primary" id="save-btn" data-i="download">Bewaar in Foto's</button>
+      <p class="hint" id="save-hint"></p>
+      <button class="btn ghost" id="new-btn">Nieuwe collage</button>
+    </div>
+  </section>
+</div>
+
+<!-- Bevestigen -->
+<div class="ov" id="sheet">
+  <div class="sheet-box">
+    <h3 id="sh-title"></h3>
+    <p id="sh-text"></p>
+    <button class="btn danger" id="sh-ok"></button>
+    <button class="btn soft" id="sh-cancel">Annuleer</button>
+  </div>
+</div>
+
+<!-- Tekst typen -->
+<div class="ov" id="textedit">
+  <header class="bar" style="background:transparent">
+    <button class="btn ghost" id="te-cancel" style="height:42px;padding:0 10px;font-weight:500">Annuleer</button>
+    <button class="pill" id="te-done">Klaar</button>
+  </header>
+  <textarea id="te-input" placeholder="Typ je tekst" rows="3"></textarea>
+</div>
+
+<div class="ov" id="loading"><div class="spin"></div><span id="load-text">Laden…</span></div>
+<div id="toast"></div>
+
+<input type="file" id="file-multi" accept="image/*" multiple hidden>
+<input type="file" id="file-one" accept="image/*" hidden>
+
+<script src="app.js"></script>
+</body>
+</html>
